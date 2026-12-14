@@ -4,6 +4,7 @@
 
   const panels = [...panelSet.querySelectorAll(".panel")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const transitionDuration = 230;
   let navigating = false;
 
   panels.forEach((panel) => {
@@ -22,16 +23,10 @@
 
       event.preventDefault();
       navigating = true;
-      panel.classList.add("is-selected");
-      panelSet.classList.add("is-turning");
-
-      window.setTimeout(() => {
-        panelSet.classList.add("is-expanding");
-      }, 520);
-
+      document.body.classList.add("is-leaving");
       window.setTimeout(() => {
         window.location.assign(panel.href);
-      }, 1060);
+      }, transitionDuration);
     });
   });
 })();
