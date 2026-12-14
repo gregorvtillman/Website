@@ -5,8 +5,12 @@
 
   const panels = [...panelSet.querySelectorAll(".panel")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const rotationDuration = 500;
-  const expansionDuration = 420;
+  const speedMultiplier = 1.75;
+  const rotationDuration = Math.round(500 / speedMultiplier);
+  const expansionDuration = Math.round(420 / speedMultiplier);
+  const navigationBuffer = Math.round(60 / speedMultiplier);
+  const totalTransitionDuration = rotationDuration + expansionDuration;
+  const transitionOverlay = document.querySelector(".transition-overlay");
   let navigating = false;
 
   const clipToDivider = (polygon, divider, keptSide) => {
@@ -71,6 +75,12 @@
   const easeInOut = (value) =>
     value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
+  const updateTransitionFade = (elapsed) => {
+    if (!transitionOverlay) return;
+    const progress = Math.max(0, Math.min(1, elapsed / totalTransitionDuration));
+    transitionOverlay.style.opacity = String(easeInOut(progress));
+  };
+
   const rotateAndNavigate = (selectedPanel) => {
     const firstStyle = window.getComputedStyle(panels[0]);
     const lastStyle = window.getComputedStyle(panels[2]);
@@ -86,6 +96,7 @@
       );
     }
 
+    if (transitionOverlay) transitionOverlay.style.opacity = "0";
     selectedPanel.classList.add("is-selected");
     sectionClipsAtAngle(boundaries, 0).forEach((shape, index) => {
       panels[index].style.clipPath = polygonValue(shape);
@@ -95,8 +106,10 @@
 
     const startTime = performance.now();
     const tick = (time) => {
-      const progress = Math.min(1, (time - startTime) / rotationDuration);
+      const elapsed = time - startTime;
+      const progress = Math.min(1, elapsed / rotationDuration);
       const angle = (Math.PI / 2) * easeInOut(progress);
+      updateTransitionFade(elapsed);
       sectionClipsAtAngle(boundaries, angle).forEach((shape, index) => {
         panels[index].style.clipPath = polygonValue(shape);
       });
@@ -111,13 +124,21 @@
       });
       panelSet.classList.add("is-expanding");
       document.body.classList.add("is-leaving");
+      const expansionStart = time;
+      const fadeExpansion = (frameTime) => {
+        const expansionProgress = Math.min(1, (frameTime - expansionStart) / expansionDuration);
+        updateTransitionFade(rotationDuration + expansionProgress * expansionDuration);
+        if (expansionProgress < 1) window.requestAnimationFrame(fadeExpansion);
+        else {
+          window.setTimeout(() => {
+            window.location.assign(selectedPanel.href);
+          }, navigationBuffer);
+        }
+      };
+      window.requestAnimationFrame(fadeExpansion);
       window.requestAnimationFrame(() => {
         selectedPanel.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
       });
-
-      window.setTimeout(() => {
-        window.location.assign(selectedPanel.href);
-      }, expansionDuration + 60);
     };
 
     window.requestAnimationFrame(tick);
