@@ -82,50 +82,60 @@ body.is-turning .landing-scene::before {
 .panel {
   position: absolute;
   z-index: 1;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 33.333333%;
-  display: grid;
-  place-items: center;
+  height: 100%;
+  display: block;
   overflow: hidden;
   isolation: isolate;
   color: var(--ink);
   text-decoration: none;
   background: var(--night);
+  clip-path: inset(var(--clip-top) var(--clip-right) var(--clip-bottom) var(--clip-left));
   transition:
-    top 500ms var(--ease-out),
-    left 500ms var(--ease-out),
-    width 500ms var(--ease-out),
-    height 500ms var(--ease-out),
-    transform 500ms var(--ease-out),
-    opacity 220ms ease;
-  will-change: top, left, width, height, transform;
+    clip-path 500ms var(--ease-out),
+    opacity 360ms ease;
+  will-change: clip-path;
 }
 
 .panel:nth-child(1) {
-  top: 0;
+  --clip-top: 0%;
+  --clip-right: 0%;
+  --clip-bottom: 66.666667%;
+  --clip-left: 0%;
+  --panel-center-x: 50%;
+  --panel-center-y: 16.666667%;
   --panel-color: var(--works);
   --panel-image: url("completed-works.jpg");
   --panel-position: center 57%;
 }
 
 .panel:nth-child(2) {
-  top: 33.333333%;
+  --clip-top: 33.333333%;
+  --clip-right: 0%;
+  --clip-bottom: 33.333333%;
+  --clip-left: 0%;
+  --panel-center-x: 50%;
+  --panel-center-y: 50%;
   --panel-color: var(--arcadia);
   --panel-image: url("arcadia.jpg");
   --panel-position: center 64%;
 }
 
 .panel:nth-child(3) {
-  top: 66.666666%;
+  --clip-top: 66.666667%;
+  --clip-right: 0%;
+  --clip-bottom: 0%;
+  --clip-left: 0%;
+  --panel-center-x: 50%;
+  --panel-center-y: 83.333333%;
   --panel-color: var(--professional);
   --panel-image: url("professional-work.jpg");
   --panel-position: center 55%;
 }
 
 .panel__image,
-.panel::before,
-.panel::after {
+.panel::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -136,11 +146,11 @@ body.is-turning .landing-scene::before {
 
 .panel__image {
   z-index: -2;
+  display: block;
   object-fit: cover;
   object-position: var(--panel-position);
   opacity: 0.98;
-  transform: scale(1.035);
-  transition: transform 900ms var(--ease-out), filter 700ms var(--ease-out);
+  transform: none;
 }
 
 .panel::before {
@@ -150,43 +160,27 @@ body.is-turning .landing-scene::before {
   transition: opacity 560ms var(--ease-out);
 }
 
-.panel::after {
-  content: "";
-  background: linear-gradient(180deg, transparent 48%, rgba(8, 12, 15, 0.23));
-  opacity: 0.8;
-  transition: opacity 640ms var(--ease-out);
-}
-
 .panel:hover::before,
 .panel:focus-visible::before {
   opacity: 0;
 }
 
-.panel:hover::after,
-.panel:focus-visible::after {
-  opacity: 0.5;
-}
-
-.panel:hover .panel__image,
-.panel:focus-visible .panel__image {
-  transform: scale(1.015);
-  filter: saturate(1.04);
-}
-
 .panel__content {
-  position: relative;
+  position: absolute;
   z-index: 1;
+  top: var(--panel-center-y);
+  left: var(--panel-center-x);
   width: min(90vw, 1000px);
   padding: 14px 20px;
   text-align: center;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
-  transform: translateY(5px);
-  transition: transform 600ms var(--ease-out), opacity 300ms ease, filter 420ms ease, text-shadow 420ms ease;
+  transform: translate(-50%, -50%) translateY(5px);
+  transition: top 500ms var(--ease-out), left 500ms var(--ease-out), transform 420ms var(--ease-out), filter 420ms ease, text-shadow 420ms ease, opacity 120ms ease;
 }
 
 .panel:hover .panel__content,
 .panel:focus-visible .panel__content {
-  transform: translateY(0);
+  transform: translate(-50%, -50%);
   filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.34));
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.3), 0 2px 24px rgba(0, 0, 0, 0.4);
 }
@@ -199,6 +193,8 @@ body.is-turning .landing-scene::before {
   font-size: clamp(1.15rem, 3.1vw, 3.25rem);
   line-height: 1.24;
   font-weight: 300;
+  -webkit-text-stroke: 0.4px rgba(8, 12, 15, 0.82);
+  paint-order: stroke fill;
 }
 
 .panel--works .panel__title {
@@ -223,98 +219,107 @@ body.is-turning .landing-scene::before {
   text-transform: none;
 }
 
-.panel__cue {
-  position: absolute;
-  right: clamp(20px, 4vw, 64px);
-  bottom: clamp(16px, 3vh, 34px);
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 420ms ease, transform 420ms var(--ease-out);
-}
-
-.panel__cue span {
-  font-size: 16px;
-  line-height: 1;
-}
-
-.panel:hover .panel__cue,
-.panel:focus-visible .panel__cue {
-  opacity: 0.88;
-  transform: translateX(0);
-}
-
 .landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
-  height: 52%;
+  --clip-bottom: 48%;
+  --panel-center-y: 26%;
 }
 
 .landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
-  top: 52%;
-  height: 24%;
+  --clip-top: 52%;
+  --clip-bottom: 24%;
+  --panel-center-y: 64%;
 }
 
 .landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
-  top: 76%;
-  height: 24%;
+  --clip-top: 76%;
+  --panel-center-y: 88%;
 }
 
 .landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
-  height: 24%;
+  --clip-bottom: 76%;
+  --panel-center-y: 12%;
 }
 
 .landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
-  top: 24%;
-  height: 52%;
+  --clip-top: 24%;
+  --clip-bottom: 24%;
+  --panel-center-y: 50%;
 }
 
 .landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
-  top: 76%;
-  height: 24%;
+  --clip-top: 76%;
+  --panel-center-y: 88%;
 }
 
 .landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
-  height: 24%;
+  --clip-bottom: 76%;
+  --panel-center-y: 12%;
 }
 
 .landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
-  top: 24%;
-  height: 24%;
+  --clip-top: 24%;
+  --clip-bottom: 52%;
+  --panel-center-y: 36%;
 }
 
 .landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
-  top: 48%;
-  height: 52%;
+  --clip-top: 48%;
+  --panel-center-y: 74%;
 }
 
 .landing-panels.is-turning .panel {
-  top: 0;
-  width: 33.333333%;
-  height: 100%;
+  --clip-top: 0%;
+  --clip-bottom: 0%;
+  --panel-center-y: 50%;
   pointer-events: none;
 }
 
+.landing-panels.is-turning .panel__content {
+  opacity: 0;
+}
+
 .landing-panels.is-turning .panel:nth-child(1) {
-  left: 0;
-  transform: rotateY(5deg);
+  --clip-right: 66.666667%;
+  --clip-left: 0%;
+  --panel-center-x: 16.666667%;
 }
 
 .landing-panels.is-turning .panel:nth-child(2) {
-  left: 33.333333%;
-  transform: rotateY(0deg);
+  --clip-right: 33.333333%;
+  --clip-left: 33.333333%;
+  --panel-center-x: 50%;
 }
 
 .landing-panels.is-turning .panel:nth-child(3) {
-  left: 66.666666%;
-  transform: rotateY(-5deg);
+  --clip-right: 0%;
+  --clip-left: 66.666667%;
+  --panel-center-x: 83.333333%;
 }
 
 .landing-panels.is-turning .panel.is-selected {
   z-index: 2;
+}
+
+.landing-panels.is-expanding .panel:not(.is-selected) {
+  opacity: 0;
+}
+
+.landing-panels.is-expanding .panel {
+  transition: clip-path 420ms var(--ease-out), opacity 420ms ease;
+}
+
+.landing-panels.is-expanding .panel__content {
+  transition-duration: 420ms;
+}
+
+.landing-panels.is-expanding .panel.is-selected {
+  --clip-top: 0%;
+  --clip-right: 0%;
+  --clip-bottom: 0%;
+  --clip-left: 0%;
+  --panel-center-x: 50%;
+  --panel-center-y: 50%;
+  z-index: 3;
 }
 
 .landing-footer {
@@ -338,6 +343,10 @@ body.is-turning .landing-scene::before {
   pointer-events: none;
 }
 
+.landing-panels.is-turning ~ .landing-footer {
+  opacity: 0;
+}
+
 .transition-overlay {
   position: fixed;
   z-index: 20;
@@ -345,7 +354,7 @@ body.is-turning .landing-scene::before {
   background: #080b0d;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms ease-out;
+  transition: opacity 420ms ease-out;
 }
 
 body.is-leaving .transition-overlay {
@@ -574,12 +583,6 @@ body.is-leaving .landing-footer {
   .panel--arcadia .panel__title,
   .panel--professional .panel__title {
     font-size: clamp(1.3rem, 5vw, 2rem);
-  }
-
-  .panel__cue {
-    right: 18px;
-    bottom: 10px;
-    font-size: 8px;
   }
 
   .landing-footer {

@@ -6,8 +6,8 @@
   const panels = [...panelSet.querySelectorAll(".panel")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rotationDuration = 500;
-  const fadeDelay = 300;
-  const transitionDuration = 580;
+  const expansionDuration = 420;
+  const transitionDuration = rotationDuration + expansionDuration + 40;
   let navigating = false;
 
   panels.forEach((panel) => {
@@ -34,11 +34,12 @@
       panelSet.classList.add("is-turning");
       document.body.classList.add("is-turning");
       window.setTimeout(() => {
+        panelSet.classList.add("is-expanding");
         document.body.classList.add("is-leaving");
-      }, fadeDelay);
+      }, rotationDuration);
       window.setTimeout(() => {
         window.location.assign(panel.href);
-      }, Math.max(rotationDuration, transitionDuration));
+      }, transitionDuration);
     });
   });
 })();
