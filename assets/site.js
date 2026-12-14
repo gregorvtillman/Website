@@ -27,11 +27,11 @@
 
       window.setTimeout(() => {
         panelSet.classList.add("is-expanding");
-      }, 500);
+      }, 520);
 
       window.setTimeout(() => {
         window.location.assign(panel.href);
-      }, 940);
+      }, 1060);
     });
   });
 })();
