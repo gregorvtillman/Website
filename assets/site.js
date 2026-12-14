@@ -138,6 +138,22 @@
     );
   };
 
+  const resetLandingState = () => {
+    document.body.classList.remove("is-turning", "is-leaving");
+    panelSet.classList.remove("is-turning", "is-expanding", "is-mobile-expanding");
+    panels.forEach((panel) => {
+      panel.classList.remove("is-selected");
+      panel.style.removeProperty("clip-path");
+      panel.blur();
+    });
+    landingScene.style.removeProperty("--transition-image");
+    landingScene.style.removeProperty("--transition-position");
+    if (transitionOverlay) transitionOverlay.style.removeProperty("opacity");
+    navigating = false;
+  };
+
+  window.addEventListener("pageshow", resetLandingState);
+
   const easeInOut = (value) =>
     value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
@@ -164,6 +180,7 @@
       if (progress < 1) window.requestAnimationFrame(tick);
       else {
         window.setTimeout(() => {
+          resetLandingState();
           window.location.assign(selectedPanel.href);
         }, navigationBuffer);
       }
@@ -237,6 +254,7 @@
         if (expansionProgress < 1) window.requestAnimationFrame(fadeExpansion);
         else {
           window.setTimeout(() => {
+            resetLandingState();
             window.location.assign(selectedPanel.href);
           }, navigationBuffer);
         }
