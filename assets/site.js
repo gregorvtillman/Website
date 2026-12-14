@@ -9,16 +9,6 @@
   const expansionDuration = 420;
   let navigating = false;
 
-  const rotatePoint = ([x, y], angle) => {
-    const cosine = Math.cos(angle);
-    const sine = Math.sin(angle);
-    const dx = x - 50;
-    const dy = y - 50;
-    // Keep the divider as a true rotated line. The polygon clipping step
-    // intersects it with the fixed viewport, so the outside frame never moves.
-    return [50 + dx * cosine + dy * sine, 50 - dx * sine + dy * cosine];
-  };
-
   const clipToDivider = (polygon, divider, keptSide) => {
     const [start, end] = divider;
     const sideOfLine = ([x, y]) =>
@@ -51,9 +41,25 @@
     `polygon(${points.map(([x, y]) => `${x.toFixed(4)}% ${y.toFixed(4)}%`).join(", ")})`;
 
   const sectionClipsAtAngle = (boundaries, angle) => {
-    const rotateDivider = (y) => [rotatePoint([0, y], angle), rotatePoint([100, y], angle)];
-    const first = rotateDivider(boundaries[0]);
-    const second = rotateDivider(boundaries[1]);
+    const canonical = [100 / 3, (100 * 2) / 3];
+    const turnProgress = angle / (Math.PI / 2);
+    const rotateDivider = (y, finalPosition) => {
+      const pivotX = 50 + (finalPosition - y) * turnProgress;
+      const pivot = [pivotX, 50];
+      const rotateAroundPivot = ([x, pointY]) => {
+        const cosine = Math.cos(angle);
+        const sine = Math.sin(angle);
+        const dx = x - pivot[0];
+        const dy = pointY - pivot[1];
+        return [
+          pivot[0] + dx * cosine + dy * sine,
+          pivot[1] - dx * sine + dy * cosine,
+        ];
+      };
+      return [rotateAroundPivot([0, y]), rotateAroundPivot([100, y])];
+    };
+    const first = rotateDivider(boundaries[0], canonical[0]);
+    const second = rotateDivider(boundaries[1], canonical[1]);
     const page = [[0, 0], [100, 0], [100, 100], [0, 100]];
     return [
       clipToDivider(page, first, -1),

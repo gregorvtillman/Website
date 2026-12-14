@@ -354,6 +354,25 @@ body.is-leaving .landing-footer {
   background: var(--section-color, var(--works));
 }
 
+.section-page::after {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  content: "";
+  background: #080b0d;
+  pointer-events: none;
+  animation: reveal-from-black 480ms ease-out forwards;
+}
+
+@keyframes reveal-from-black {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .section-header {
   position: relative;
   z-index: 2;
