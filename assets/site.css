@@ -31,6 +31,7 @@ body {
   font-family: Cartograph-cf, Helvetica, Arial, sans-serif;
   font-weight: 300;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -54,14 +55,33 @@ a:focus-visible {
   background: var(--night);
 }
 
+.landing-scene::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  background-image: var(--transition-image);
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+  pointer-events: none;
+}
+
+body.is-turning .landing-scene::before {
+  opacity: 1;
+}
+
 .landing-panels {
   position: absolute;
+  z-index: 1;
   inset: 0;
   transform-style: preserve-3d;
 }
 
 .panel {
   position: absolute;
+  z-index: 1;
   left: 0;
   width: 100%;
   height: 33.333333%;
@@ -73,10 +93,13 @@ a:focus-visible {
   text-decoration: none;
   background: var(--night);
   transition:
-    top 520ms var(--ease-out),
-    height 520ms var(--ease-out),
+    top 500ms var(--ease-out),
+    left 500ms var(--ease-out),
+    width 500ms var(--ease-out),
+    height 500ms var(--ease-out),
+    transform 500ms var(--ease-out),
     opacity 220ms ease;
-  will-change: top, height;
+  will-change: top, left, width, height, transform;
 }
 
 .panel:nth-child(1) {
@@ -112,6 +135,7 @@ a:focus-visible {
 }
 
 .panel__image {
+  z-index: -2;
   object-fit: cover;
   object-position: var(--panel-position);
   opacity: 0.98;
@@ -155,15 +179,16 @@ a:focus-visible {
   width: min(90vw, 1000px);
   padding: 14px 20px;
   text-align: center;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.34);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.42);
   transform: translateY(5px);
-  transition: transform 600ms var(--ease-out), opacity 300ms ease, filter 420ms ease;
+  transition: transform 600ms var(--ease-out), opacity 300ms ease, filter 420ms ease, text-shadow 420ms ease;
 }
 
 .panel:hover .panel__content,
 .panel:focus-visible .panel__content {
   transform: translateY(0);
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+  filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.34));
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.3), 0 2px 24px rgba(0, 0, 0, 0.4);
 }
 
 .panel__title {
@@ -187,6 +212,7 @@ a:focus-visible {
   font-size: clamp(1.6rem, 4.1vw, 4.1rem);
   font-weight: 400;
   letter-spacing: 0.025em;
+  text-transform: none;
 }
 
 .panel--professional .panel__title {
@@ -194,6 +220,7 @@ a:focus-visible {
   font-size: clamp(1.6rem, 3.6vw, 3.6rem);
   font-weight: 400;
   letter-spacing: 0.045em;
+  text-transform: none;
 }
 
 .panel__cue {
@@ -222,46 +249,72 @@ a:focus-visible {
   transform: translateX(0);
 }
 
-.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)) .panel:nth-child(1) {
+.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
   height: 52%;
 }
 
-.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)) .panel:nth-child(2) {
+.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
   top: 52%;
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)) .panel:nth-child(3) {
+.landing-panels:has(.panel:nth-child(1):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
   top: 76%;
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)) .panel:nth-child(1) {
+.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)) .panel:nth-child(2) {
+.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
   top: 24%;
   height: 52%;
 }
 
-.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)) .panel:nth-child(3) {
+.landing-panels:has(.panel:nth-child(2):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
   top: 76%;
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)) .panel:nth-child(1) {
+.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(1) {
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)) .panel:nth-child(2) {
+.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(2) {
   top: 24%;
   height: 24%;
 }
 
-.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)) .panel:nth-child(3) {
+.landing-panels:has(.panel:nth-child(3):is(:hover, :focus-visible)):not(.is-turning) .panel:nth-child(3) {
   top: 48%;
   height: 52%;
+}
+
+.landing-panels.is-turning .panel {
+  top: 0;
+  width: 33.333333%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.landing-panels.is-turning .panel:nth-child(1) {
+  left: 0;
+  transform: rotateY(5deg);
+}
+
+.landing-panels.is-turning .panel:nth-child(2) {
+  left: 33.333333%;
+  transform: rotateY(0deg);
+}
+
+.landing-panels.is-turning .panel:nth-child(3) {
+  left: 66.666666%;
+  transform: rotateY(-5deg);
+}
+
+.landing-panels.is-turning .panel.is-selected {
+  z-index: 2;
 }
 
 .landing-footer {
@@ -280,6 +333,7 @@ a:focus-visible {
   font-family: capitolina, "Times New Roman", Georgia, serif;
   font-size: 10px;
   letter-spacing: 0.06em;
+  text-transform: none;
   transition: opacity 240ms ease;
   pointer-events: none;
 }
@@ -296,6 +350,10 @@ a:focus-visible {
 
 body.is-leaving .transition-overlay {
   opacity: 1;
+}
+
+body.is-leaving .landing-footer {
+  opacity: 0;
 }
 
 .section-page {
@@ -469,12 +527,14 @@ body.is-leaving .transition-overlay {
   font-family: "Bodoni MT", "Baskerville", "Times New Roman", Georgia, serif;
   font-weight: 400;
   letter-spacing: 0.015em;
+  text-transform: none;
 }
 
 .section-page[data-section="professional"] .construction-title {
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 400;
   letter-spacing: 0.035em;
+  text-transform: none;
 }
 
 .site-footer {
@@ -489,6 +549,7 @@ body.is-leaving .transition-overlay {
   font-family: capitolina, "Times New Roman", Georgia, serif;
   font-size: 10px;
   letter-spacing: 0.06em;
+  text-transform: none;
 }
 
 @media (max-width: 720px) {

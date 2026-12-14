@@ -1,10 +1,13 @@
 (() => {
+  const landingScene = document.querySelector(".landing-scene");
   const panelSet = document.querySelector(".landing-panels");
-  if (!panelSet) return;
+  if (!landingScene || !panelSet) return;
 
   const panels = [...panelSet.querySelectorAll(".panel")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const transitionDuration = 230;
+  const rotationDuration = 500;
+  const fadeDelay = 300;
+  const transitionDuration = 580;
   let navigating = false;
 
   panels.forEach((panel) => {
@@ -23,10 +26,19 @@
 
       event.preventDefault();
       navigating = true;
-      document.body.classList.add("is-leaving");
+      const image = panel.querySelector(".panel__image");
+      if (image) {
+        landingScene.style.setProperty("--transition-image", `url("${image.getAttribute("src")}")`);
+      }
+      panel.classList.add("is-selected");
+      panelSet.classList.add("is-turning");
+      document.body.classList.add("is-turning");
+      window.setTimeout(() => {
+        document.body.classList.add("is-leaving");
+      }, fadeDelay);
       window.setTimeout(() => {
         window.location.assign(panel.href);
-      }, transitionDuration);
+      }, Math.max(rotationDuration, transitionDuration));
     });
   });
 })();
