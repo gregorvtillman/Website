@@ -290,12 +290,8 @@ body.is-turning .landing-scene::before {
   transition: none;
 }
 
-.landing-panels.is-expanding .panel:not(.is-selected) {
-  opacity: 0;
-}
-
 .landing-panels.is-expanding .panel {
-  transition: opacity 305ms ease;
+  transition: none;
 }
 
 .landing-panels.is-expanding .panel__content {
@@ -303,6 +299,15 @@ body.is-turning .landing-scene::before {
 }
 
 .landing-panels.is-expanding .panel.is-selected {
+  z-index: 3;
+}
+
+.landing-panels.is-mobile-expanding .panel {
+  pointer-events: none;
+  transition: none;
+}
+
+.landing-panels.is-mobile-expanding .panel.is-selected {
   z-index: 3;
 }
 
@@ -354,6 +359,7 @@ body.is-leaving .landing-footer {
 }
 
 .section-page::after {
+  display: none;
   position: fixed;
   z-index: 20;
   inset: 0;
@@ -361,6 +367,19 @@ body.is-leaving .landing-footer {
   background: #000000;
   pointer-events: none;
   animation: reveal-from-black 349ms ease-out forwards;
+}
+
+.section-page[data-transition-fade="comparison"]::after,
+.section-page[data-transition-fade="full-black"]::after {
+  display: block;
+}
+
+.section-page[data-transition-fade="comparison"][data-section="professional"]::after {
+  display: none;
+}
+
+.section-page[data-transition-fade="full-black"]::after {
+  animation-name: reveal-from-black;
 }
 
 @keyframes reveal-from-black {
@@ -372,21 +391,13 @@ body.is-leaving .landing-footer {
   }
 }
 
-.section-page[data-section="arcadia"]::after {
+.section-page[data-transition-fade="comparison"][data-section="arcadia"]::after {
   animation-name: reveal-from-black-arcadia;
 }
 
 @keyframes reveal-from-black-arcadia {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-.section-page[data-section="professional"]::after {
-  display: none;
+  from { opacity: 0.7; }
+  to { opacity: 0; }
 }
 
 .section-header {

@@ -11,6 +11,12 @@
   const navigationBuffer = Math.round(60 / speedMultiplier);
   const totalTransitionDuration = rotationDuration + expansionDuration;
   const transitionOverlay = document.querySelector(".transition-overlay");
+  const activeFadePreset = "none";
+  const fadePresets = {
+    none: { works: 0, arcadia: 0, professional: 0 },
+    comparison: { works: 1, arcadia: 0.7, professional: 0 },
+    "full-black": { works: 1, arcadia: 1, professional: 1 },
+  };
   let navigating = false;
 
   const clipToDivider = (polygon, divider, keptSide) => {
@@ -113,6 +119,25 @@
     );
   };
 
+  const sectionClipsAtMobileSpread = (boundaries, destinations, progress) => {
+    const eased = smoothStep(progress);
+    const horizontalDivider = (start, end) => {
+      const distance = end - start;
+      const handle = Math.abs(distance) * 0.28;
+      const curve = [
+        [50, start],
+        [50, start + Math.sign(distance) * handle],
+        [50, end - Math.sign(distance) * handle],
+        [50, end],
+      ];
+      return dividerLine(bezierPoint(curve, eased), 0);
+    };
+    return sectionClipsForDividers(
+      horizontalDivider(boundaries[0], destinations[0]),
+      horizontalDivider(boundaries[1], destinations[1]),
+    );
+  };
+
   const easeInOut = (value) =>
     value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
@@ -120,6 +145,30 @@
     if (!transitionOverlay) return;
     const progress = Math.max(0, Math.min(1, elapsed / totalTransitionDuration));
     transitionOverlay.style.opacity = String(maximumOpacity * easeInOut(progress));
+  };
+
+  const expandMobileAndNavigate = (selectedPanel, boundaries, destinations) => {
+    selectedPanel.classList.add("is-selected");
+    sectionClipsAtMobileSpread(boundaries, boundaries, 0).forEach((shape, index) => {
+      panels[index].style.clipPath = polygonValue(shape);
+    });
+    panelSet.classList.add("is-turning", "is-mobile-expanding");
+    document.body.classList.add("is-turning");
+
+    const startTime = performance.now();
+    const tick = (time) => {
+      const progress = Math.min(1, (time - startTime) / expansionDuration);
+      sectionClipsAtMobileSpread(boundaries, destinations, progress).forEach((shape, index) => {
+        panels[index].style.clipPath = polygonValue(shape);
+      });
+      if (progress < 1) window.requestAnimationFrame(tick);
+      else {
+        window.setTimeout(() => {
+          window.location.assign(selectedPanel.href);
+        }, navigationBuffer);
+      }
+    };
+    window.requestAnimationFrame(tick);
   };
 
   const rotateAndNavigate = (selectedPanel) => {
@@ -135,7 +184,8 @@
       : selectedIndex === 1
         ? [-25, 125]
         : [-60, -25];
-    const fadeMaximum = selectedIndex === 1 ? 0.7 : selectedIndex === 2 ? 0 : 1;
+    const sectionNames = ["works", "arcadia", "professional"];
+    const fadeMaximum = fadePresets[activeFadePreset][sectionNames[selectedIndex]];
     const image = selectedPanel.querySelector(".panel__image");
     if (image) {
       landingScene.style.setProperty("--transition-image", `url("${image.getAttribute("src")}")`);
@@ -146,6 +196,11 @@
     }
 
     if (transitionOverlay) transitionOverlay.style.opacity = "0";
+    if (window.matchMedia("(max-width: 720px)").matches) {
+      expandMobileAndNavigate(selectedPanel, boundaries, destinations);
+      return;
+    }
+
     selectedPanel.classList.add("is-selected");
     sectionClipsAtRotation(boundaries, targets, 0).forEach((shape, index) => {
       panels[index].style.clipPath = polygonValue(shape);
