@@ -9,47 +9,80 @@
   const expansionDuration = 420;
   let navigating = false;
 
-  const currentFrame = (panel) => {
-    const style = window.getComputedStyle(panel);
-    const percent = (property) => Number.parseFloat(style.getPropertyValue(property)) || 0;
-    const top = percent("--clip-top");
-    const right = percent("--clip-right");
-    const bottom = percent("--clip-bottom");
-    const left = percent("--clip-left");
-    return [
-      [left, top],
-      [100 - right, top],
-      [100 - right, 100 - bottom],
-      [left, 100 - bottom],
-    ];
-  };
-
-  const frameAtAngle = (frame, angle) => {
+  const rotatePoint = ([x, y], angle) => {
     const cosine = Math.cos(angle);
     const sine = Math.sin(angle);
-    const points = frame.map(([x, y]) => {
-      const dx = x - 50;
-      const dy = y - 50;
-      const rotatedX = Math.max(0, Math.min(100, 50 + dx * cosine + dy * sine));
-      const rotatedY = Math.max(0, Math.min(100, 50 - dx * sine + dy * cosine));
-      return `${rotatedX.toFixed(4)}% ${rotatedY.toFixed(4)}%`;
+    const dx = x - 50;
+    const dy = y - 50;
+    // Keep the divider as a true rotated line. The polygon clipping step
+    // intersects it with the fixed viewport, so the outside frame never moves.
+    return [50 + dx * cosine + dy * sine, 50 - dx * sine + dy * cosine];
+  };
+
+  const clipToDivider = (polygon, divider, keptSide) => {
+    const [start, end] = divider;
+    const sideOfLine = ([x, y]) =>
+      keptSide * ((end[0] - start[0]) * (y - start[1]) - (end[1] - start[1]) * (x - start[0]));
+    const output = [];
+    let previous = polygon[polygon.length - 1];
+    let previousSide = sideOfLine(previous);
+
+    polygon.forEach((current) => {
+      const currentSide = sideOfLine(current);
+      const previousInside = previousSide >= -1e-7;
+      const currentInside = currentSide >= -1e-7;
+
+      if (previousInside !== currentInside) {
+        const ratio = previousSide / (previousSide - currentSide);
+        output.push([
+          previous[0] + (current[0] - previous[0]) * ratio,
+          previous[1] + (current[1] - previous[1]) * ratio,
+        ]);
+      }
+      if (currentInside) output.push(current);
+      previous = current;
+      previousSide = currentSide;
     });
-    return `polygon(${points.join(", ")})`;
+
+    return output;
+  };
+
+  const polygonValue = (points) =>
+    `polygon(${points.map(([x, y]) => `${x.toFixed(4)}% ${y.toFixed(4)}%`).join(", ")})`;
+
+  const sectionClipsAtAngle = (boundaries, angle) => {
+    const rotateDivider = (y) => [rotatePoint([0, y], angle), rotatePoint([100, y], angle)];
+    const first = rotateDivider(boundaries[0]);
+    const second = rotateDivider(boundaries[1]);
+    const page = [[0, 0], [100, 0], [100, 100], [0, 100]];
+    return [
+      clipToDivider(page, first, -1),
+      clipToDivider(clipToDivider(page, first, 1), second, -1),
+      clipToDivider(page, second, 1),
+    ];
   };
 
   const easeInOut = (value) =>
     value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
   const rotateAndNavigate = (selectedPanel) => {
-    const frames = panels.map(currentFrame);
+    const firstStyle = window.getComputedStyle(panels[0]);
+    const lastStyle = window.getComputedStyle(panels[2]);
+    const firstBoundary = 100 - Number.parseFloat(firstStyle.getPropertyValue("--clip-bottom"));
+    const secondBoundary = Number.parseFloat(lastStyle.getPropertyValue("--clip-top"));
+    const boundaries = [firstBoundary, secondBoundary];
     const image = selectedPanel.querySelector(".panel__image");
     if (image) {
       landingScene.style.setProperty("--transition-image", `url("${image.getAttribute("src")}")`);
+      landingScene.style.setProperty(
+        "--transition-position",
+        window.getComputedStyle(image).objectPosition,
+      );
     }
 
     selectedPanel.classList.add("is-selected");
-    panels.forEach((panel, index) => {
-      panel.style.clipPath = frameAtAngle(frames[index], 0);
+    sectionClipsAtAngle(boundaries, 0).forEach((shape, index) => {
+      panels[index].style.clipPath = polygonValue(shape);
     });
     panelSet.classList.add("is-turning");
     document.body.classList.add("is-turning");
@@ -58,8 +91,8 @@
     const tick = (time) => {
       const progress = Math.min(1, (time - startTime) / rotationDuration);
       const angle = (Math.PI / 2) * easeInOut(progress);
-      panels.forEach((panel, index) => {
-        panel.style.clipPath = frameAtAngle(frames[index], angle);
+      sectionClipsAtAngle(boundaries, angle).forEach((shape, index) => {
+        panels[index].style.clipPath = polygonValue(shape);
       });
 
       if (progress < 1) {
@@ -67,8 +100,8 @@
         return;
       }
 
-      panels.forEach((panel, index) => {
-        panel.style.clipPath = frameAtAngle(frames[index], Math.PI / 2);
+      sectionClipsAtAngle(boundaries, Math.PI / 2).forEach((shape, index) => {
+        panels[index].style.clipPath = polygonValue(shape);
       });
       panelSet.classList.add("is-expanding");
       document.body.classList.add("is-leaving");
@@ -104,4 +137,3 @@
     });
   });
 })();
-

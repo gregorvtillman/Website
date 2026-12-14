@@ -63,7 +63,7 @@ a:focus-visible {
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
     var(--transition-image);
-  background-position: center, center;
+  background-position: center, var(--transition-position, center);
   background-size: cover, cover;
   opacity: 0;
   pointer-events: none;
@@ -194,7 +194,7 @@ body.is-turning .landing-scene::before {
   font-size: clamp(1.15rem, 3.1vw, 3.25rem);
   line-height: 1.24;
   font-weight: 300;
-  -webkit-text-stroke: 0.55px rgba(8, 12, 15, 0.82);
+  -webkit-text-stroke: 0.8px rgba(8, 12, 15, 0.82);
   paint-order: stroke fill;
 }
 
@@ -280,24 +280,6 @@ body.is-turning .landing-scene::before {
   opacity: 0;
 }
 
-.landing-panels.is-turning .panel:nth-child(1) {
-  --clip-right: 66.666667%;
-  --clip-left: 0%;
-  --panel-center-x: 16.666667%;
-}
-
-.landing-panels.is-turning .panel:nth-child(2) {
-  --clip-right: 33.333333%;
-  --clip-left: 33.333333%;
-  --panel-center-x: 50%;
-}
-
-.landing-panels.is-turning .panel:nth-child(3) {
-  --clip-right: 0%;
-  --clip-left: 66.666667%;
-  --panel-center-x: 83.333333%;
-}
-
 .landing-panels.is-turning .panel.is-selected {
   z-index: 2;
 }
@@ -319,12 +301,6 @@ body.is-turning .landing-scene::before {
 }
 
 .landing-panels.is-expanding .panel.is-selected {
-  --clip-top: 0%;
-  --clip-right: 0%;
-  --clip-bottom: 0%;
-  --clip-left: 0%;
-  --panel-center-x: 50%;
-  --panel-center-y: 50%;
   z-index: 3;
 }
 
@@ -657,4 +633,3 @@ body.is-leaving .landing-footer {
     animation-iteration-count: 1 !important;
   }
 }
-
