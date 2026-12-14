@@ -3,7 +3,8 @@
 :root {
   color-scheme: dark;
   --ink: #f5f0e0;
-  --night: #11171b;
+  --page-background: #eeeeee;
+  --night: var(--page-background);
   --works: #303e4a;
   --arcadia: #8a9f7d;
   --professional: #800000;
@@ -334,7 +335,7 @@ body.is-turning .landing-scene::before {
   position: fixed;
   z-index: 20;
   inset: 0;
-  background: #080b0d;
+  background: #000000;
   opacity: 0;
   will-change: opacity;
   pointer-events: none;
@@ -349,7 +350,7 @@ body.is-leaving .landing-footer {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  background: var(--section-color, var(--works));
+  background: var(--page-background);
 }
 
 .section-page::after {
@@ -357,7 +358,7 @@ body.is-leaving .landing-footer {
   z-index: 20;
   inset: 0;
   content: "";
-  background: #080b0d;
+  background: #000000;
   pointer-events: none;
   animation: reveal-from-black 349ms ease-out forwards;
 }
@@ -369,6 +370,23 @@ body.is-leaving .landing-footer {
   to {
     opacity: 0;
   }
+}
+
+.section-page[data-section="arcadia"]::after {
+  animation-name: reveal-from-black-arcadia;
+}
+
+@keyframes reveal-from-black-arcadia {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.section-page[data-section="professional"]::after {
+  display: none;
 }
 
 .section-header {
@@ -391,7 +409,7 @@ body.is-leaving .landing-footer {
   gap: 11px;
   min-width: 112px;
   text-decoration: none;
-  font-size: 13.75px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   transition: opacity 131ms ease;
 }
@@ -401,7 +419,7 @@ body.is-leaving .landing-footer {
 }
 
 .home-link__arrow {
-  font-size: 18.75px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -427,7 +445,7 @@ body.is-leaving .landing-footer {
   color: var(--ink);
   text-align: center;
   text-decoration: none;
-  font-size: 12.5px;
+  font-size: 10px;
   line-height: 1;
   letter-spacing: 0.04em;
   transition: filter 131ms ease, opacity 131ms ease;
@@ -594,7 +612,7 @@ body.is-leaving .landing-footer {
   .home-link {
     min-width: 66px;
     gap: 6px;
-    font-size: 12.5px;
+    font-size: 10px;
     letter-spacing: 0.08em;
   }
 
@@ -606,7 +624,7 @@ body.is-leaving .landing-footer {
 
   .nav-link {
     padding: 0 4px;
-    font-size: clamp(8.75px, 2.625vw, 12.5px);
+    font-size: clamp(7px, 2.1vw, 10px);
     letter-spacing: 0.01em;
   }
 

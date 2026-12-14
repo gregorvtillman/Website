@@ -14,6 +14,7 @@
   let navigating = false;
 
   const clipToDivider = (polygon, divider, keptSide) => {
+    if (polygon.length === 0) return [];
     const [start, end] = divider;
     const sideOfLine = ([x, y]) =>
       keptSide * ((end[0] - start[0]) * (y - start[1]) - (end[1] - start[1]) * (x - start[0]));
@@ -115,10 +116,10 @@
   const easeInOut = (value) =>
     value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
 
-  const updateTransitionFade = (elapsed) => {
+  const updateTransitionFade = (elapsed, maximumOpacity = 1) => {
     if (!transitionOverlay) return;
     const progress = Math.max(0, Math.min(1, elapsed / totalTransitionDuration));
-    transitionOverlay.style.opacity = String(easeInOut(progress));
+    transitionOverlay.style.opacity = String(maximumOpacity * easeInOut(progress));
   };
 
   const rotateAndNavigate = (selectedPanel) => {
@@ -134,6 +135,7 @@
       : selectedIndex === 1
         ? [-25, 125]
         : [-60, -25];
+    const fadeMaximum = selectedIndex === 1 ? 0.7 : selectedIndex === 2 ? 0 : 1;
     const image = selectedPanel.querySelector(".panel__image");
     if (image) {
       landingScene.style.setProperty("--transition-image", `url("${image.getAttribute("src")}")`);
@@ -155,7 +157,7 @@
     const tick = (time) => {
       const elapsed = time - startTime;
       const progress = Math.min(1, elapsed / rotationDuration);
-      updateTransitionFade(elapsed);
+      updateTransitionFade(elapsed, fadeMaximum);
       sectionClipsAtRotation(boundaries, targets, progress).forEach((shape, index) => {
         panels[index].style.clipPath = polygonValue(shape);
       });
@@ -173,7 +175,7 @@
       const expansionStart = time;
       const fadeExpansion = (frameTime) => {
         const expansionProgress = Math.min(1, (frameTime - expansionStart) / expansionDuration);
-        updateTransitionFade(rotationDuration + expansionProgress * expansionDuration);
+        updateTransitionFade(rotationDuration + expansionProgress * expansionDuration, fadeMaximum);
         sectionClipsAtSpread(targets, destinations, expansionProgress).forEach((shape, index) => {
           panels[index].style.clipPath = polygonValue(shape);
         });
