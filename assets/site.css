@@ -377,8 +377,8 @@ body.is-leaving .landing-footer {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  height: 82px;
-  min-height: 82px;
+  height: 33px;
+  min-height: 33px;
   padding-left: clamp(20px, 4vw, 64px);
   background: rgba(9, 13, 16, 0.82);
   border-bottom: 1px solid rgba(245, 240, 224, 0.14);
@@ -391,7 +391,7 @@ body.is-leaving .landing-footer {
   gap: 11px;
   min-width: 112px;
   text-decoration: none;
-  font-size: 11px;
+  font-size: 13.75px;
   letter-spacing: 0.18em;
   transition: opacity 131ms ease;
 }
@@ -401,7 +401,7 @@ body.is-leaving .landing-footer {
 }
 
 .home-link__arrow {
-  font-size: 15px;
+  font-size: 18.75px;
   line-height: 1;
 }
 
@@ -421,14 +421,14 @@ body.is-leaving .landing-footer {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 0;
   min-width: 0;
-  padding: 7px 8px;
+  padding: 0 8px;
   color: var(--ink);
   text-align: center;
   text-decoration: none;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 12.5px;
+  line-height: 1;
   letter-spacing: 0.04em;
   transition: filter 131ms ease, opacity 131ms ease;
 }
@@ -447,10 +447,6 @@ body.is-leaving .landing-footer {
   background-size: cover;
   opacity: 0.055;
   pointer-events: none;
-}
-
-.nav-link[aria-current="page"] {
-  box-shadow: inset 0 -3px 0 rgba(245, 240, 224, 0.82);
 }
 
 .nav-link--works {
@@ -590,15 +586,15 @@ body.is-leaving .landing-footer {
   }
 
   .section-header {
-    height: 76px;
-    min-height: 76px;
+    height: 30px;
+    min-height: 30px;
     padding-left: 14px;
   }
 
   .home-link {
     min-width: 66px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12.5px;
     letter-spacing: 0.08em;
   }
 
@@ -609,8 +605,8 @@ body.is-leaving .landing-footer {
   }
 
   .nav-link {
-    padding: 6px 4px;
-    font-size: clamp(7px, 2.1vw, 10px);
+    padding: 0 4px;
+    font-size: clamp(8.75px, 2.625vw, 12.5px);
     letter-spacing: 0.01em;
   }
 
