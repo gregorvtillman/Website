@@ -5,7 +5,7 @@
 
   const panels = [...panelSet.querySelectorAll(".panel")];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const speedMultiplier = 1.75;
+  const speedMultiplier = 1.375;
   const rotationDuration = Math.round(500 / speedMultiplier);
   const expansionDuration = Math.round(420 / speedMultiplier);
   const navigationBuffer = Math.round(60 / speedMultiplier);
@@ -44,32 +44,72 @@
   const polygonValue = (points) =>
     `polygon(${points.map(([x, y]) => `${x.toFixed(4)}% ${y.toFixed(4)}%`).join(", ")})`;
 
-  const sectionClipsAtAngle = (boundaries, angle) => {
-    const canonical = [100 / 3, (100 * 2) / 3];
-    const turnProgress = angle / (Math.PI / 2);
-    const rotateDivider = (y, finalPosition) => {
-      const pivotX = 50 + (finalPosition - y) * turnProgress;
-      const pivot = [pivotX, 50];
-      const rotateAroundPivot = ([x, pointY]) => {
-        const cosine = Math.cos(angle);
-        const sine = Math.sin(angle);
-        const dx = x - pivot[0];
-        const dy = pointY - pivot[1];
-        return [
-          pivot[0] + dx * cosine + dy * sine,
-          pivot[1] - dx * sine + dy * cosine,
-        ];
-      };
-      return [rotateAroundPivot([0, y]), rotateAroundPivot([100, y])];
-    };
-    const first = rotateDivider(boundaries[0], canonical[0]);
-    const second = rotateDivider(boundaries[1], canonical[1]);
+  const smoothStep = (value) => value * value * (3 - 2 * value);
+
+  const bezierPoint = ([start, control1, control2, end], progress) => {
+    const inverse = 1 - progress;
+    const a = inverse * inverse * inverse;
+    const b = 3 * inverse * inverse * progress;
+    const c = 3 * inverse * progress * progress;
+    const d = progress * progress * progress;
+    return [
+      a * start[0] + b * control1[0] + c * control2[0] + d * end[0],
+      a * start[1] + b * control1[1] + c * control2[1] + d * end[1],
+    ];
+  };
+
+  const dividerLine = (center, angle) => {
+    const halfLength = 150;
+    const halfWidth = halfLength * Math.cos(angle);
+    const halfHeight = halfLength * Math.sin(angle);
+    return [
+      [center[0] - halfWidth, center[1] + halfHeight],
+      [center[0] + halfWidth, center[1] - halfHeight],
+    ];
+  };
+
+  const sectionClipsForDividers = (first, second) => {
     const page = [[0, 0], [100, 0], [100, 100], [0, 100]];
     return [
       clipToDivider(page, first, -1),
       clipToDivider(clipToDivider(page, first, 1), second, -1),
       clipToDivider(page, second, 1),
     ];
+  };
+
+  const sectionClipsAtRotation = (boundaries, targets, progress) => {
+    const eased = smoothStep(progress);
+    const angle = (Math.PI / 2) * eased;
+    const rotateDivider = (boundary, target) => {
+      const start = [50, boundary];
+      const end = [target, 50];
+      const initialHandle = [50 + (target - 50) * 0.55, boundary];
+      const center = bezierPoint([start, initialHandle, end, end], eased);
+      return dividerLine(center, angle);
+    };
+    return sectionClipsForDividers(
+      rotateDivider(boundaries[0], targets[0]),
+      rotateDivider(boundaries[1], targets[1]),
+    );
+  };
+
+  const sectionClipsAtSpread = (targets, destinations, progress) => {
+    const eased = smoothStep(progress);
+    const spreadDivider = (start, end) => {
+      const distance = end - start;
+      const handle = Math.abs(distance) * 0.28;
+      const curve = [
+        [start, 50],
+        [start + Math.sign(distance) * handle, 50],
+        [end - Math.sign(distance) * handle, 50],
+        [end, 50],
+      ];
+      return dividerLine(bezierPoint(curve, eased), Math.PI / 2);
+    };
+    return sectionClipsForDividers(
+      spreadDivider(targets[0], destinations[0]),
+      spreadDivider(targets[1], destinations[1]),
+    );
   };
 
   const easeInOut = (value) =>
@@ -87,6 +127,13 @@
     const firstBoundary = 100 - Number.parseFloat(firstStyle.getPropertyValue("--clip-bottom"));
     const secondBoundary = Number.parseFloat(lastStyle.getPropertyValue("--clip-top"));
     const boundaries = [firstBoundary, secondBoundary];
+    const targets = [100 / 3, (100 * 2) / 3];
+    const selectedIndex = panels.indexOf(selectedPanel);
+    const destinations = selectedIndex === 0
+      ? [125, 160]
+      : selectedIndex === 1
+        ? [-25, 125]
+        : [-60, -25];
     const image = selectedPanel.querySelector(".panel__image");
     if (image) {
       landingScene.style.setProperty("--transition-image", `url("${image.getAttribute("src")}")`);
@@ -98,7 +145,7 @@
 
     if (transitionOverlay) transitionOverlay.style.opacity = "0";
     selectedPanel.classList.add("is-selected");
-    sectionClipsAtAngle(boundaries, 0).forEach((shape, index) => {
+    sectionClipsAtRotation(boundaries, targets, 0).forEach((shape, index) => {
       panels[index].style.clipPath = polygonValue(shape);
     });
     panelSet.classList.add("is-turning");
@@ -108,9 +155,8 @@
     const tick = (time) => {
       const elapsed = time - startTime;
       const progress = Math.min(1, elapsed / rotationDuration);
-      const angle = (Math.PI / 2) * easeInOut(progress);
       updateTransitionFade(elapsed);
-      sectionClipsAtAngle(boundaries, angle).forEach((shape, index) => {
+      sectionClipsAtRotation(boundaries, targets, progress).forEach((shape, index) => {
         panels[index].style.clipPath = polygonValue(shape);
       });
 
@@ -119,7 +165,7 @@
         return;
       }
 
-      sectionClipsAtAngle(boundaries, Math.PI / 2).forEach((shape, index) => {
+      sectionClipsAtRotation(boundaries, targets, 1).forEach((shape, index) => {
         panels[index].style.clipPath = polygonValue(shape);
       });
       panelSet.classList.add("is-expanding");
@@ -128,6 +174,9 @@
       const fadeExpansion = (frameTime) => {
         const expansionProgress = Math.min(1, (frameTime - expansionStart) / expansionDuration);
         updateTransitionFade(rotationDuration + expansionProgress * expansionDuration);
+        sectionClipsAtSpread(targets, destinations, expansionProgress).forEach((shape, index) => {
+          panels[index].style.clipPath = polygonValue(shape);
+        });
         if (expansionProgress < 1) window.requestAnimationFrame(fadeExpansion);
         else {
           window.setTimeout(() => {
@@ -136,9 +185,6 @@
         }
       };
       window.requestAnimationFrame(fadeExpansion);
-      window.requestAnimationFrame(() => {
-        selectedPanel.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
-      });
     };
 
     window.requestAnimationFrame(tick);
